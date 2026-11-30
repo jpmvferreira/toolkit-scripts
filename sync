@@ -5,7 +5,7 @@ usage() {
   echo "An rsync wrapper to sync simulations and source code between machines"
   echo ""
   echo "Usage"
-  echo "  $0 {-t,-f} <host> [-a] [-r] [-o] [-c] [-s] [-d <folder>] [-h] [-- <args>]"
+  echo "  $0 {-t,-f} <host> [-o] [-c] [-p] [-i] [-a] [-d <folder>] [-h] [-- <args>]"
   echo ""
   echo "Available flags:"
   echo "  -t, --to             Sync to <host>"
@@ -14,6 +14,7 @@ usage() {
   echo "  -c, --checkpoints    Sync contents of 'simulations/*/checkpoints'"
   echo "  -p, --project        Sync contents of 'bin/' and 'par/'"
   echo "  -i, --installation   Sync everything except 'configs/' and 'exe/'"
+  echo "  -a, --all            Sync everything"
   echo "  -d, --directory      Only sync directories that match the query in -o, -c. Wildcards are supported"
   echo "  -h, --help           Prints this help dialog"
   echo "  --                   Everything after this separator will be used as include queries to rsync"
@@ -29,6 +30,7 @@ sync_output=false
 sync_checkpoints=false
 sync_project=false
 sync_installation=false
+sync_all=false
 directory=""
 
 # parse command-line options
@@ -60,6 +62,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     -i|--installation)
       sync_installation=true
+      shift 1
+      ;;
+    -a|--all)
+      sync_all=true
       shift 1
       ;;
     -d|--directory)
@@ -165,6 +171,16 @@ if [ "$sync_installation" == true ]; then
     --progress                                               \
     --delete                                                 \
     --exclude='exe/' --exclude='configs/' --exclude='TEST/'  \
+    "$src/" "$dest/"
+  echo ""
+fi
+
+if [ "$sync_all" == true ]; then
+  echo "[*] Sync everything"
+  rsync                                                      \
+    -rlptDh                                                  \
+    --progress                                               \
+    --delete                                                 \
     "$src/" "$dest/"
   echo ""
 fi
